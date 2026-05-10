@@ -19,6 +19,7 @@ FreeCAD 1.1.
 |---|---|
 | `5_8_11_UNC.FCMacro` | The macro — copy contents below |
 | `README.md` | This file |
+| `5_8th-11-UNC-fake-nut-and-rod.stl` | For 3D printing.  Print it WITHOUT supports! |  
 
 ---
 
