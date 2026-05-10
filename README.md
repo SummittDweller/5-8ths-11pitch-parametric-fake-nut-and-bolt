@@ -160,4 +160,57 @@ FreeCAD.Console.PrintMessage("COMPLETE\n")
 2. Go to **Macro → Macros…**
 3. Select `5_8_11_UNC.FCMacro`
 4. Click **Execute**
-5. Check the **Report View** panel (View → Panels → Report View) for confirmation:
+5. Check the **Report View** panel (View → Panels → Report View) for confirmation.
+
+---
+
+## Exporting to STL for 3D Printing
+
+### Method 1 — GUI export (one object at a time)
+
+1. In the **Model tab** on the left, click `Nut_5_8_11_UNC` to select it
+2. Go to **File → Export…**
+3. In the file type dropdown select **STL Mesh (*.stl)**
+4. Name the file `nut_5_8_11_UNC.stl` and click **Save**
+5. In the mesh export dialog that appears:
+   - Set **Maximum deviation** to `0.05 mm` — this gives fine enough resolution
+     to capture thread geometry
+   - Leave angular deviation at the default
+   - Click **OK**
+6. Repeat steps 1–5 for `Rod_5_8_11_UNC`, saving as `rod_5_8_11_UNC_1in.stl`
+
+### Method 2 — Python Console batch export
+
+Exports both objects at once. Paste into **View → Panels → Python Console**,
+changing `export_path` to your target folder first:
+
+```python
+import Mesh, MeshPart, FreeCAD
+
+doc = FreeCAD.ActiveDocument
+export_path = "/Users/mark/Desktop/"   # ← change this to your folder
+
+for obj_name, filename in [
+    ("Nut_5_8_11_UNC",  "nut_5_8_11_UNC.stl"),
+    ("Rod_5_8_11_UNC",  "rod_5_8_11_UNC_1in.stl"),
+]:
+    obj = doc.getObject(obj_name)
+    mesh = MeshPart.meshFromShape(
+        Shape=obj.Shape,
+        LinearDeflection=0.05,    # mm — lower = finer mesh, larger file
+        AngularDeflection=0.1,    # radians
+        Relative=False
+    )
+    mesh.write(export_path + filename)
+    FreeCAD.Console.PrintMessage(f"Exported: {export_path}{filename}\n")
+```
+
+The Report View will confirm each file as it is written.
+
+### STL quality settings
+
+| Setting | Value | Notes |
+|---|---|---|
+| `LinearDeflection` | `0.05 mm` | Controls facet size — fine enough for threads |
+| `AngularDeflection` | `0.1 rad` | Controls curve smoothness |
+| Alternate fine setting | `0.01 mm` | Use for very small features; larger 
